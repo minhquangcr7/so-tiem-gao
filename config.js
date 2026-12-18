@@ -1,7 +1,6 @@
-// Điền 2 giá trị lấy từ Supabase > Project Settings > API (hoặc Data API).
-// Cả hai đều là khóa CÔNG KHAI, để trong web là bình thường: dữ liệu được bảo vệ bằng RLS trong schema.sql.
-// TUYỆT ĐỐI không dán "service_role" / "secret" key vào đây.
+// Khóa CÔNG KHAI của Supabase (publishable). Dữ liệu được bảo vệ bằng RLS trong supabase/schema.sql.
+// TUYỆT ĐỐI không dán khóa "secret" / "service_role" vào đây.
 window.TG_CONFIG = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-ANON-PUBLIC-KEY"
+  url: "https://inecfmntimagccubhekb.supabase.co",
+  anonKey: "sb_publishable_O-kngLW-F95kt1BG5cg4xg_36vSXZgL"
 };
