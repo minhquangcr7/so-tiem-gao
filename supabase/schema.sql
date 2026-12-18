@@ -211,6 +211,13 @@ create policy clo_sel on public.closings for select to authenticated using (is_m
 create policy clo_ins on public.closings for insert to authenticated with check (is_member(shop_id));
 create policy clo_upd on public.closings for update to authenticated using (is_member(shop_id)) with check (is_member(shop_id));
 
+-- ---------- Quyền truy cập bảng cho người đã đăng nhập ----------
+-- Supabase bản mới không tự cấp quyền này; RLS ở trên vẫn giới hạn từng dòng.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.shops, public.members, public.invites,
+  public.products, public.sales, public.purchases, public.closings to authenticated;
+grant execute on function public.is_member(uuid), public.is_owner(uuid), public.product_in_shop(uuid, uuid) to authenticated;
+
 -- ---------- Đồng bộ thời gian thực giữa điện thoại và laptop ----------
 do $$
 declare t text;
