@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sổ tiệm gạo</title>
+<meta name="description" content="Ghi bán hàng một chạm, chốt sổ cuối ngày, tồn kho, phân tích ABC và sơ đồ sắp xếp cho tiệm gạo.">
+<meta name="theme-color" content="#cf2219">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Màn hình đăng nhập ===== -->
+<section id="scr-auth" class="screen" hidden>
+  <div class="auth-hero pad"><div class="wrap">
+    <h1>Sổ tiệm gạo</h1>
+    <p>Chạm một lần mỗi lượt bán. Cuối ngày biết bán gì, lời bao nhiêu, nên nhập gì và xếp thùng nào gần cân.</p>
+  </div></div>
+  <div class="pad"><div class="wrap auth-wrap">
+    <div class="seg" role="tablist">
+      <button id="a-tab-in" role="tab" aria-selected="true">Đăng nhập</button>
+      <button id="a-tab-up" role="tab" aria-selected="false">Đăng ký</button>
+    </div>
+    <form id="f-auth" class="form card">
+      <label>Email<input id="a-email" type="email" autocomplete="email" required></label>
+      <label>Mật khẩu<input id="a-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="btn pri big-btn" id="a-go" type="submit">Đăng nhập</button>
+      <p class="msg" id="a-msg" role="status"></p>
+      <button class="link" id="a-forgot" type="button">Quên mật khẩu?</button>
+    </form>
+  </div></div>
+</section>
+
+<!-- ===== Chưa có tiệm ===== -->
+<section id="scr-onb" class="screen pad" hidden><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin:20px 0 6px"><h1 class="h1d">Bắt đầu</h1><button class="btn sm" data-signout>Đăng xuất</button></div>
+  <p class="mut" id="onb-who"></p>
+  <div class="split">
+    <form id="f-new" class="form card">
+      <h2>Tạo tiệm mới</h2>
+      <p class="mut">Bạn là chủ tiệm. Sau đó tạo mã mời cho người nhà, nhân viên.</p>
+      <label>Tên tiệm<input id="n-name" placeholder="Ví dụ: Gạo Cô Ba" required maxlength="120"></label>
+      <label class="chk"><input type="checkbox" id="n-seed" checked> Nạp sẵn 43 loại gạo mẫu (sửa giá sau)</label>
+      <button class="btn pri" type="submit">Tạo tiệm</button>
+    </form>
+    <form id="f-join" class="form card">
+      <h2>Có mã mời</h2>
+      <p class="mut">Chủ tiệm tạo mã 8 ký tự ở tab Tiệm. Mỗi mã dùng 1 lần, hạn 7 ngày.</p>
+      <label>Mã mời<input id="j-code" autocapitalize="characters" autocomplete="off" placeholder="VD: K7M2QX9A" required></label>
+      <button class="btn grn" type="submit">Vào tiệm</button>
+    </form>
+  </div>
+  <p class="msg" id="onb-msg" role="status"></p>
+</div></section>
+
+<!-- ===== Ứng dụng ===== -->
+<section id="scr-app" class="screen" hidden>
+<header class="top pad"><div class="wrap">
+  <div class="brand"><h1 id="shop-name">Sổ tiệm gạo</h1><select id="shop-pick" aria-label="Chọn tiệm" hidden></select></div>
+  <div class="hd-r"><div id="today">Hôm nay: chưa có lượt bán</div><div id="status">Đang tải…</div></div>
+</div></header>
+<nav class="tabs pad" aria-label="Chức năng"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="sell" aria-selected="true">Bán hàng</button>
+  <button role="tab" data-tab="close" aria-selected="false">Cuối ngày</button>
+  <button role="tab" data-tab="stock" aria-selected="false">Kho</button>
+  <button role="tab" data-tab="stats" aria-selected="false">Phân tích</button>
+  <button role="tab" data-tab="map" aria-selected="false">Sơ đồ</button>
+  <button role="tab" data-tab="shop" aria-selected="false">Tiệm</button>
+</div></nav>
+
+<main class="pad"><div class="wrap">
+<section id="v-sell"><div id="sell-body"><p class="note">Đang tải danh sách gạo…</p></div></section>
+
+<section id="v-close" hidden>
+  <h2>Chốt sổ cuối ngày</h2>
+  <p class="note">Đếm tiền mặt + chuyển khoản rồi nhập một con số. Máy so với doanh thu ước tính từ các lượt chạm.</p>
+  <div class="two" style="max-width:560px">
+    <label class="form"><span class="mut">Ngày</span><input type="date" id="cl-date"></label>
+    <label class="form"><span class="mut">Thực thu (đ)</span><input id="cl-cash" inputmode="numeric" placeholder="Ví dụ 2350000"></label>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn grn" id="cl-save">Lưu chốt sổ</button></div>
+  <div id="close-body"></div>
+</section>
+
+<section id="v-stock" hidden>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0">Tồn kho</h2><button class="btn pri owner" data-act="new">+ Thêm mặt hàng</button></div>
+  <p class="note">Tồn = số kiểm kê gần nhất + hàng nhập − lượng bán (lượt không ghi kg được ước theo trung bình). Nên kiểm kê nhóm A mỗi tuần.</p>
+  <input id="st-q" placeholder="Tìm tên gạo…" style="max-width:360px">
+  <div id="stock-body"></div>
+</section>
+
+<section id="v-stats" hidden><div id="stats-body"></div></section>
+
+<section id="v-map" hidden>
+  <h2>Sơ đồ mặt bằng</h2>
+  <p class="note" id="map-note">Chạm một ô hàng rồi chạm chỗ mới để dời (chạm ô có hàng để đổi chỗ hai thùng). Màu theo số lượt lấy 30 ngày: đỏ nhóm A, vàng nhóm B. Ô viền dày là chồng bao.</p>
+  <div class="row owner" style="margin:8px 0 4px">
+    <button class="btn sm" id="mv-scale">Dời cân</button><button class="btn sm" id="mv-door">Dời cửa</button>
+    <label class="row mut" style="font-size:14px">Cột <input id="m-cols" inputmode="numeric" style="width:64px"></label>
+    <label class="row mut" style="font-size:14px">Hàng <input id="m-rows" inputmode="numeric" style="width:64px"></label>
+    <button class="btn sm" id="m-size">Đổi kích thước</button>
+  </div>
+  <p class="mut" id="map-hint" style="min-height:1.5em"></p>
+  <div id="map-body"></div>
+</section>
+
+<section id="v-shop" hidden><div id="shop-body"></div></section>
+</div></main>
+</section>
+
+<div id="sheet" class="pad" hidden><div class="wrap">
+  <div class="shh"><div><b id="sh-name"></b> <span class="mut" id="sh-t"></span></div><button class="btn sm" id="sh-x">Xong</button></div>
+  <div class="qb" id="sh-btns"></div>
+  <div class="shf"><input id="sh-in" inputmode="decimal" placeholder="Số khác"><button class="btn grn" id="sh-ok">Ghi</button><button class="btn" id="sh-undo">Hoàn tác</button></div>
+</div></div>
+<div id="toast" hidden><span id="toast-t"></span><button id="toast-b" hidden>Hoàn tác</button></div>
+<div id="modal" hidden><div class="box" id="modal-box"></div></div>
+<div id="boot" class="screen pad"><div class="wrap"><p class="note" style="margin-top:30vh;text-align:center">Đang mở sổ…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="seed-products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
