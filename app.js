@@ -363,7 +363,7 @@ function render() {
   ({sell: rSell, close: rClose, stock: rStock, stats: rStats, map: rMap, shop: rShop})[S.tab]();
 }
 function emptyProds() {
-  return `<div class="empty"><h2>Chưa có mặt hàng nào</h2><p class="note">${isOwner() ? 'Thêm các loại gạo tiệm đang bán, mỗi thùng hoặc mỗi loại bao là một ô.' : 'Chờ chủ tiệm thêm mặt hàng.'}</p>${isOwner() ? '<button class="btn pri" data-act="new">+ Thêm mặt hàng</button>' : ''}</div>`;
+  return `<div class="empty"><h2>Chưa có mặt hàng nào</h2><p class="note">${isOwner() ? 'Thêm các loại gạo tiệm đang bán, mỗi thùng hoặc mỗi loại bao là một ô.' : 'Chờ chủ tiệm thêm mặt hàng.'}</p>${isOwner() ? `<div class="row" style="justify-content:center">${Array.isArray(window.TG_SEED) ? `<button class="btn grn" data-act="seed">Nạp ${window.TG_SEED.length} loại gạo mẫu</button>` : ''}<button class="btn pri" data-act="new">+ Thêm mặt hàng</button></div>` : ''}</div>`;
 }
 
 /* ---------------- SELL ---------------- */
@@ -484,7 +484,15 @@ document.addEventListener('click', e => {
   else if (a === 'in' && p) inForm(p);
   else if (a === 'count' && p && isOwner()) countForm(p);
   else if (a === 'close') closeModal();
+  else if (a === 'seed' && isOwner()) seedProducts(b);
 });
+async function seedProducts(btn) {
+  if (!Array.isArray(window.TG_SEED) || live().length) return;
+  btn.disabled = true; btn.textContent = 'Đang nạp…';
+  const {error} = await S.sb.from('products').insert(window.TG_SEED.map(p => ({...p, shop_id: S.shop.id})));
+  if (error) { btn.disabled = false; btn.textContent = 'Thử nạp lại'; toast('Chưa nạp được: ' + viErr(error)); return; }
+  await loadAll(); toast('Đã nạp ' + window.TG_SEED.length + ' loại gạo mẫu');
+}
 function prodForm(p) {
   const v = p || {name: '', grp: 'le', unit: 'kg', price: '', cost: '', pack: '', lead: 2, note: ''};
   modal(`<h2>${p ? 'Sửa mặt hàng' : 'Thêm mặt hàng'}</h2><form class="form" id="pf">
