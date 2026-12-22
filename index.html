@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -67,6 +67,7 @@
 </div></header>
 <nav class="tabs pad" aria-label="Chức năng"><div class="wrap" role="tablist">
   <button role="tab" data-tab="sell" aria-selected="true">Bán hàng</button>
+  <button role="tab" data-tab="debt" aria-selected="false">Sổ nợ</button>
   <button role="tab" data-tab="close" aria-selected="false">Cuối ngày</button>
   <button role="tab" data-tab="stock" aria-selected="false">Kho</button>
   <button role="tab" data-tab="stats" aria-selected="false">Phân tích</button>
@@ -75,14 +76,16 @@
 </div></nav>
 
 <main class="pad"><div class="wrap">
+<div id="mig" hidden></div>
 <section id="v-sell"><div id="sell-body"><p class="note">Đang tải danh sách gạo…</p></div></section>
 
 <section id="v-close" hidden>
   <h2>Chốt sổ cuối ngày</h2>
-  <p class="note">Đếm tiền mặt + chuyển khoản rồi nhập một con số. Máy so với doanh thu ước tính từ các lượt chạm.</p>
-  <div class="two" style="max-width:560px">
+  <p class="note">Đếm tiền mặt trong ngăn kéo, xem app ngân hàng tổng tiền chuyển khoản hôm nay, rồi nhập 2 con số. Máy so với số dự kiến từ các lượt bán và thu nợ.</p>
+  <div class="three" style="max-width:760px">
     <label class="form"><span class="mut">Ngày</span><input type="date" id="cl-date"></label>
-    <label class="form"><span class="mut">Thực thu (đ)</span><input id="cl-cash" inputmode="numeric" placeholder="Ví dụ 2350000"></label>
+    <label class="form"><span class="mut">Tiền mặt đếm được (đ)</span><input id="cl-cash" inputmode="numeric" placeholder="Ví dụ 1850000"></label>
+    <label class="form"><span class="mut">Chuyển khoản nhận (đ)</span><input id="cl-bank" inputmode="numeric" placeholder="Ví dụ 500000"></label>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn grn" id="cl-save">Lưu chốt sổ</button></div>
   <div id="close-body"></div>
@@ -93,6 +96,13 @@
   <p class="note">Tồn = số kiểm kê gần nhất + hàng nhập − lượng bán (lượt không ghi kg được ước theo trung bình). Nên kiểm kê nhóm A mỗi tuần.</p>
   <input id="st-q" placeholder="Tìm tên gạo…" style="max-width:360px">
   <div id="stock-body"></div>
+</section>
+
+<section id="v-debt" hidden>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:4px 0">Sổ nợ khách quen</h2><button class="btn pri" data-act="newcus">+ Thêm khách</button></div>
+  <p class="note">Ghi nợ khi thanh toán đơn (Lập đơn → Ghi nợ). Chạm tên khách để xem chi tiết và thu nợ.</p>
+  <input id="debt-q" placeholder="Tìm tên hoặc số điện thoại…" style="max-width:360px">
+  <div id="debt-body"></div>
 </section>
 
 <section id="v-stats" hidden><div id="stats-body"></div></section>
@@ -116,16 +126,18 @@
 
 <div id="sheet" class="pad" hidden><div class="wrap">
   <div class="shh"><div><b id="sh-name"></b> <span class="mut" id="sh-t"></span></div><button class="btn sm" id="sh-x">Xong</button></div>
+  <div class="seg2" id="sh-pay" role="group" aria-label="Thanh toán"><button data-p="cash">Tiền mặt</button><button data-p="bank">Chuyển khoản</button></div>
   <div class="qb" id="sh-btns"></div>
   <div class="shf"><input id="sh-in" inputmode="decimal" placeholder="Số khác"><button class="btn grn" id="sh-ok">Ghi</button><button class="btn" id="sh-undo">Hoàn tác</button></div>
 </div></div>
+<div id="cart" class="pad" hidden></div>
 <div id="toast" hidden><span id="toast-t"></span><button id="toast-b" hidden>Hoàn tác</button></div>
 <div id="modal" hidden><div class="box" id="modal-box"></div></div>
 <div id="boot" class="screen pad"><div class="wrap"><p class="note" style="margin-top:30vh;text-align:center">Đang mở sổ…</p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=3"></script>
-<script src="seed-products.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="seed-products.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
